@@ -1,4 +1,4 @@
-CC       = gcc
+CC       = epiclang
 NAME     = panoramix
 TEST_NAME = unit_tests
 
