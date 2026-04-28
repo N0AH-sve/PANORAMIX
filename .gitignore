@@ -1,0 +1,6 @@
+*.pdf
+*.o
+.idea/
+panoramix
+*.gcno
+*.gcda
