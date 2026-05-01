@@ -21,7 +21,7 @@ void *druid_thread_func(void *arg)
         battle->pot = battle->pot_size;
         battle->druid.refills--;
         printf("Druid: Ah! Yes, yes, I'm awake! Working on it!"
-            "Beware I can only make %i more refills after this one.\n",
+            " Beware I can only make %i more refills after this one.\n",
             battle->druid.refills);
         for (unsigned int i = 0; i < battle->nb_villagers; i++) {
             sem_post(&battle->sem_pot_full);
