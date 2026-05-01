@@ -66,7 +66,6 @@ void *villager_thread_func(void *arg)
         }
         if (v->battle->pot == 0) {
             call_druid(v);
-            continue;
         }
         fight(v);
     }
