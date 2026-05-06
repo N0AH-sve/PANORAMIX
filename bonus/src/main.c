@@ -26,7 +26,7 @@ static bool is_digit(int i, char **argv)
 
 static bool check_args(int argc, char *argv[])
 {
-    if (argc != 5)
+    if (argc != 6)
         return false;
     for (int i = 1; i < 5; i++) {
         if (argv[i][0] == '-')
@@ -37,6 +37,23 @@ static bool check_args(int argc, char *argv[])
             return false;
     }
     return true;
+}
+
+static void set_romans(char *file_path, battle_t *battle)
+{
+    FILE *f = fopen(file_path, "r");
+    int c;
+
+    if (!f)
+        exit(84);
+    battle->nb_romans = 0;
+    while ((c = fgetc(f)) != EOF && battle->nb_romans < MAX_ROMAN) {
+        if (isdigit(c)) {
+            battle->romans[battle->nb_romans] = c - '0';
+            battle->nb_romans++;
+        }
+    }
+    fclose(f);
 }
 
 void set_battle(char **argv, battle_t *battle)
@@ -56,6 +73,11 @@ void set_battle(char **argv, battle_t *battle)
         battle->villagers[i].nb_fights = battle->nb_fights;
         battle->villagers[i].battle = battle;
     }
+    battle->nb_romans = 0;
+    battle->romans = malloc(sizeof(unsigned int) * MAX_ROMAN);
+    if (battle->romans == NULL)
+        exit(84);
+    set_romans(argv[5], battle);
 }
 
 int main(int argc, char **argv)
@@ -64,13 +86,14 @@ int main(int argc, char **argv)
 
     if (!check_args(argc, argv)) {
         printf("USAGE: ./panoramix <nb_villagers> "
-            "<pot_size> <nb_fights> <nb_refills>\n");
+            "<pot_size> <nb_fights> <nb_refills> file_path\n");
         return 84;
     }
     set_battle(argv, &battle);
     run_battle(&battle);
     free(battle.villagers);
     free(battle.threads);
+    free(battle.romans);
     pthread_mutex_destroy(&battle.mutex);
     sem_destroy(&battle.druid_sem);
     sem_destroy(&battle.sem_pot_full);

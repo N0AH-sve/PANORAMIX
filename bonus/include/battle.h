@@ -12,10 +12,14 @@
 #ifndef PANO_BATTLE_H
     #define PANO_BATTLE_H
 
+    #define MAX_ROMAN 4600
+
 typedef struct battle_s {
     unsigned int nb_villagers;
     unsigned int nb_fights;
     unsigned int pot;
+    unsigned int *romans;
+    unsigned int nb_romans;
     druid_t druid;
     villager_t *villagers;
     unsigned int pot_size;

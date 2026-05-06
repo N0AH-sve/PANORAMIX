@@ -9,6 +9,7 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
+#include <unistd.h>
 
 void *druid_thread_func(void *arg)
 {
@@ -21,7 +22,7 @@ void *druid_thread_func(void *arg)
         battle->pot = battle->pot_size;
         battle->druid.refills--;
         printf("Druid: Ah! Yes, yes, I'm awake! Working on it!"
-            "Beware I can only make %i more refills after this one.\n",
+            " Beware I can only make %i more refills after this one.\n",
             battle->druid.refills);
         for (unsigned int i = 0; i < battle->nb_villagers; i++) {
             sem_post(&battle->sem_pot_full);
@@ -64,10 +65,8 @@ void *villager_thread_func(void *arg)
             pthread_mutex_unlock(&v->battle->mutex);
             break;
         }
-        if (v->battle->pot == 0) {
+        if (v->battle->pot == 0)
             call_druid(v);
-            continue;
-        }
         fight(v);
     }
     return NULL;
@@ -78,12 +77,15 @@ int run_battle(battle_t *battle)
     pthread_create(&battle->druid_thread, NULL, druid_thread_func, battle);
     for (unsigned int i = 0; i < battle->nb_villagers; i++) {
         printf("Villager %d: %s", battle->villagers[i].id, VILLAGER_START);
+    }
+    for (unsigned int i = 0; i < battle->nb_villagers; i++) {
         pthread_create(&battle->threads[i], NULL, villager_thread_func,
             &battle->villagers[i]);
-        printf("Villager %d: %s", battle->villagers[i].id, VILLAGER_END);
     }
     for (unsigned int i = 0; i < battle->nb_villagers; i++) {
         pthread_join(battle->threads[i], NULL);
     }
+    for (unsigned int i = 0; i < battle->nb_villagers; i++)
+        printf("Villager %d: %s", battle->villagers[i].id, VILLAGER_END);
     return 0;
 }
