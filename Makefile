@@ -27,6 +27,20 @@ $(NAME): $(OBJ)
 %.o: %.c
 	$(CC) -c $< -o $@ $(CFLAGS)
 
+test_run_unit: $(NAME)
+	$(CC) -o $(TEST_NAME) $(SRC_TESTS) $(TEST_CFLAGS) -lcriterion
+	./$(TEST_NAME)
+	gcovr --exclude tests --print-summary
+
+test_run_functional: $(NAME)
+	python3 tests/run_functional_tests.py
+
+test_run: $(NAME)
+	$(CC) -o $(TEST_NAME) $(SRC_TESTS) $(TEST_CFLAGS) -lcriterion
+	./$(TEST_NAME)
+	gcovr --exclude tests --print-summary
+	python3 tests/run_functional_tests.py
+
 tests_run: fclean
 	$(CC) -o $(TEST_NAME) $(SRC_TESTS) $(TEST_CFLAGS) -lcriterion
 	./$(TEST_NAME)
@@ -44,4 +58,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re tests_run
+.PHONY: all clean fclean re tests_run test_run_unit test_run_functional test_run_all
