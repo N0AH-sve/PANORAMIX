@@ -8,7 +8,7 @@ SRC      = 	src/main.c		\
 
 OBJ      = $(SRC:.c=.o)
 
-SRC_TESTS = src/battle.c src/utils.c tests/unit_tests.c tests/test_utils.c tests/test_battle.c tests/test_main.c
+SRC_TESTS = src/battle.c src/utils.c tests/test_utils.c tests/test_battle.c tests/test_main.c
 OBJ_TESTS = $(SRC_TESTS:.c=.o)
 
 TEST_GCNO = *.gcno
