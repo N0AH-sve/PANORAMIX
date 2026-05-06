@@ -39,7 +39,7 @@ static bool check_args(int argc, char *argv[])
     return true;
 }
 
-void set_battle(char **argv, battle_t *battle)
+unsigned int set_battle(char **argv, battle_t *battle)
 {
     battle->nb_villagers = atoi(argv[1]);
     battle->pot_size = atoi(argv[2]);
@@ -48,6 +48,8 @@ void set_battle(char **argv, battle_t *battle)
     battle->pot = battle->pot_size;
     battle->villagers = malloc(sizeof(villager_t) * battle->nb_villagers);
     battle->threads = malloc(sizeof(pthread_t) * battle->nb_villagers);
+    if (battle->villagers == NULL || battle->threads == NULL)
+        return 84;
     pthread_mutex_init(&battle->mutex, NULL);
     sem_init(&battle->druid_sem, 0, 0);
     sem_init(&battle->sem_pot_full, 0, 0);
@@ -56,6 +58,7 @@ void set_battle(char **argv, battle_t *battle)
         battle->villagers[i].nb_fights = battle->nb_fights;
         battle->villagers[i].battle = battle;
     }
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -67,7 +70,8 @@ int main(int argc, char **argv)
             "<pot_size> <nb_fights> <nb_refills>\n");
         return 84;
     }
-    set_battle(argv, &battle);
+    if (set_battle(argv, &battle) == 84)
+        return 84;
     run_battle(&battle);
     free(battle.villagers);
     free(battle.threads);
