@@ -9,6 +9,7 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
+#include <unistd.h>
 
 void *druid_thread_func(void *arg)
 {
@@ -75,11 +76,14 @@ void *villager_thread_func(void *arg)
 int run_battle(battle_t *battle)
 {
     pthread_create(&battle->druid_thread, NULL, druid_thread_func, battle);
-    for (unsigned int i = 0; i < battle->nb_villagers; i++)
+    for (unsigned int i = 0; i < battle->nb_villagers; i++) {
         printf("Villager %d: %s", battle->villagers[i].id, VILLAGER_START);
+        sleep(2);
+    }
     for (unsigned int i = 0; i < battle->nb_villagers; i++) {
         pthread_create(&battle->threads[i], NULL, villager_thread_func,
             &battle->villagers[i]);
+        sleep(2);
     }
     for (unsigned int i = 0; i < battle->nb_villagers; i++)
         printf("Villager %d: %s", battle->villagers[i].id, VILLAGER_END);
