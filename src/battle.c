@@ -75,7 +75,6 @@ void *villager_thread_func(void *arg)
 int run_battle(battle_t *battle)
 {
     pthread_create(&battle->druid_thread, NULL, druid_thread_func, battle);
-
     for (unsigned int i = 0; i < battle->nb_villagers; i++)
         printf("Villager %d: %s", battle->villagers[i].id, VILLAGER_START);
     for (unsigned int i = 0; i < battle->nb_villagers; i++) {
