@@ -78,6 +78,10 @@ void set_battle(char **argv, battle_t *battle)
     if (battle->romans == NULL)
         exit(84);
     set_romans(argv[5], battle);
+    battle->actual_roman = 0;
+    battle->waiters = 0;
+    pthread_cond_init(&battle->fight_cond, NULL);
+    battle->standing_villagers = battle->nb_villagers;
 }
 
 int main(int argc, char **argv)

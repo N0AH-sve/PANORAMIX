@@ -19,7 +19,11 @@ typedef struct battle_s {
     unsigned int nb_fights;
     unsigned int pot;
     unsigned int *romans;
+    unsigned int actual_roman;
     unsigned int nb_romans;
+    pthread_cond_t fight_cond;
+    unsigned int standing_villagers;
+    unsigned int waiters;
     druid_t druid;
     villager_t *villagers;
     unsigned int pot_size;
