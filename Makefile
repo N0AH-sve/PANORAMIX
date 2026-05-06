@@ -1,32 +1,42 @@
-CC       = epiclang
+CC       = gcc
 NAME     = panoramix
 TEST_NAME = unit_tests
 
 SRC      = 	src/main.c		\
 			src/battle.c	\
+			src/utils.c		\
 
 OBJ      = $(SRC:.c=.o)
 
+SRC_TESTS = src/battle.c src/utils.c tests/unit_tests.c tests/test_utils.c tests/test_battle.c tests/test_main.c
+OBJ_TESTS = $(SRC_TESTS:.c=.o)
+
 TEST_GCNO = *.gcno
 TEST_GCDA = *.gcda
+GCNO_ALL = src/*.gcno tests/*.gcno
+GCDA_ALL = src/*.gcda tests/*.gcda
 
 CFLAGS   = -pthread -I./include -Wextra -Wall -Wshadow
+TEST_CFLAGS = $(CFLAGS) --coverage
 
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	$(CC) -o $(NAME) $(OBJ)
+	$(CC) -o $(NAME) $(OBJ) $(CFLAGS)
 
-tests_run:
-	$(CC) -o $(TEST_NAME) $(SRC_TESTS) --coverage -lcriterion
+%.o: %.c
+	$(CC) -c $< -o $@ $(CFLAGS)
+
+tests_run: fclean
+	$(CC) -o $(TEST_NAME) $(SRC_TESTS) $(TEST_CFLAGS) -lcriterion
 	./$(TEST_NAME)
-	gcovr --exclude tests
+	gcovr --exclude tests --print-summary
 
 clean:
 	rm -rf $(OBJ)
-	rm -rf $(TEST_OBJ)
-	rm -rf $(TEST_GCNO)
-	rm -rf $(TEST_GCDA)
+	rm -rf $(OBJ_TESTS)
+	rm -rf $(GCNO_ALL)
+	rm -rf $(GCDA_ALL)
 
 fclean: clean
 	rm -rf $(NAME)
