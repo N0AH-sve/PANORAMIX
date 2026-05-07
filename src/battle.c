@@ -44,6 +44,7 @@ static void call_druid(villager_t *v)
 static void fight(villager_t *v)
 {
     v->battle->pot--;
+    printf("%s%d:%s%d servings left.\n", VIL, v->id, DRINK, v->battle->pot);
     v->nb_fights--;
     printf("Villager %d: Take that roman scum! Only %d left.\n", v->id,
         v->nb_fights);
@@ -60,7 +61,6 @@ void *villager_thread_func(void *arg)
             pthread_mutex_unlock(&v->battle->mutex);
             break;
         }
-        printf("%s%d:%s%d servings left.\n", VIL, v->id, DRINK, v->battle->pot);
         if (v->battle->pot == 0 && v->battle->druid.refills == 0) {
             pthread_mutex_unlock(&v->battle->mutex);
             break;
